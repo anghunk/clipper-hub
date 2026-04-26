@@ -46,6 +46,12 @@
     },
     "notion": {
       "description": "将内容保存到 Notion 数据库"
+    },
+    "feishu": {
+      "description": "通过群机器人 Webhook 发送消息到飞书群聊"
+    },
+    "wechat": {
+      "description": "通过群机器人 Webhook 发送消息到企业微信群聊"
     }
   },
   "options": {
@@ -63,6 +69,8 @@
     "enableTelegram": "启用 Telegram",
     "enableDiscord": "启用 Discord",
     "enableNotion": "启用 Notion",
+    "enableFeishu": "启用飞书",
+    "enableWechat": "启用企业微信",
     "telegram": {
       "name": "Telegram",
       "botToken": "Bot Token",
@@ -96,6 +104,21 @@
       "sourcePropertyPlaceholder": "来源",
       "templateHint": "没有数据库？",
       "templateLink": "复制该副本模板"
+    },
+    "feishu": {
+      "name": "飞书",
+      "webhookUrl": "Webhook URL",
+      "webhookUrlPlaceholder": "https://open.feishu.cn/open-apis/bot/v2/hook/...",
+      "webhookUrlHint": "在飞书群设置中添加群机器人获取 Webhook",
+      "secret": "签名密钥（可选）",
+      "secretPlaceholder": "输入签名密钥",
+      "secretHint": "用于签名验证，增强安全性。在机器人设置中查看密钥"
+    },
+    "wechat": {
+      "name": "企业微信",
+      "webhookUrl": "Webhook URL",
+      "webhookUrlPlaceholder": "https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=...",
+      "webhookUrlHint": "在企业微信群设置中添加群机器人获取 Webhook"
     },
     "general": {
       "title": "常规设置",

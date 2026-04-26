@@ -25,6 +25,18 @@ const routes: RouteRecordRaw[] = [
     meta: { title: 'Notion' }
   },
   {
+    path: '/feishu',
+    name: 'feishu',
+    component: () => import('./views/FeishuView.vue'),
+    meta: { title: '飞书' }
+  },
+  {
+    path: '/wechat',
+    name: 'wechat',
+    component: () => import('./views/WechatView.vue'),
+    meta: { title: '企业微信' }
+  },
+  {
     path: '/general',
     name: 'general',
     component: () => import('./views/GeneralView.vue'),

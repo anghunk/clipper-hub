@@ -35,11 +35,26 @@ export interface NotionConfig extends PlatformConfig {
 	sourceProperty?: string; // 来源属性名称（默认：'Source'）
 }
 
+// 飞书平台配置
+export interface FeishuConfig extends PlatformConfig {
+	webhookUrl: string;
+	secret?: string; // 签名密钥（可选，用于安全校验）
+}
+
+// 微信平台配置（企业微信机器人）
+export interface WechatConfig extends PlatformConfig {
+	webhookUrl: string;
+	// 企业微信机器人 Webhook URL 格式：
+	// https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=xxxxxx
+}
+
 // 所有平台配置的联合类型
 export type AllPlatformConfigs = {
 	telegram: TelegramConfig;
 	discord: DiscordConfig;
 	notion: NotionConfig;
+	feishu: FeishuConfig;
+	wechat: WechatConfig;
 };
 
 // 平台类型
@@ -88,6 +103,15 @@ export function getEnvDefaultConfigs(): AllPlatformConfigs {
 			contentProperty: '内容',
 			sourceProperty: '来源',
 		},
+		feishu: {
+			enabled: import.meta.env.VITE_FEISHU_ENABLED === 'true',
+			webhookUrl: import.meta.env.VITE_FEISHU_WEBHOOK_URL || '',
+			secret: import.meta.env.VITE_FEISHU_SECRET || '',
+		},
+		wechat: {
+			enabled: import.meta.env.VITE_WECHAT_ENABLED === 'true',
+			webhookUrl: import.meta.env.VITE_WECHAT_WEBHOOK_URL || '',
+		},
 	};
 }
 
@@ -109,5 +133,14 @@ export const defaultConfigs: AllPlatformConfigs = {
 		titleProperty: '标题',
 		contentProperty: '内容',
 		sourceProperty: '来源',
+	},
+	feishu: {
+		enabled: false,
+		webhookUrl: '',
+		secret: '',
+	},
+	wechat: {
+		enabled: false,
+		webhookUrl: '',
 	},
 };

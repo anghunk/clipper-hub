@@ -12,17 +12,23 @@ import type {
 	TelegramConfig,
 	DiscordConfig,
 	NotionConfig,
+	FeishuConfig,
+	WechatConfig,
 } from './types';
 import { defaultConfigs, getEnvDefaultConfigs } from './types';
 import { telegramPlatform } from './telegram';
 import { discordPlatform } from './discord';
 import { notionPlatform } from './notion';
+import { feishuPlatform } from './feishu';
+import { wechatPlatform } from './wechat';
 
 // 所有已注册的平台
 const platforms: Record<PlatformType, Platform> = {
 	telegram: telegramPlatform,
 	discord: discordPlatform,
 	notion: notionPlatform,
+	feishu: feishuPlatform,
+	wechat: wechatPlatform,
 };
 
 // Storage key
@@ -64,6 +70,8 @@ export async function loadAllConfigs(): Promise<AllPlatformConfigs> {
 			telegram: mergeConfig(envDefaults.telegram, savedConfigs?.telegram),
 			discord: mergeConfig(envDefaults.discord, savedConfigs?.discord),
 			notion: mergeConfig(envDefaults.notion, savedConfigs?.notion),
+			feishu: mergeConfig(envDefaults.feishu, savedConfigs?.feishu),
+			wechat: mergeConfig(envDefaults.wechat, savedConfigs?.wechat),
 		};
 
 		// 兼容旧版本配置 - 从旧的存储字段迁移
@@ -311,5 +319,7 @@ export type {
 	TelegramConfig,
 	DiscordConfig,
 	NotionConfig,
+	FeishuConfig,
+	WechatConfig,
 } from './types';
 export { defaultConfigs } from './types';

@@ -46,6 +46,12 @@
     },
     "notion": {
       "description": "Save content to Notion database"
+    },
+    "feishu": {
+      "description": "Send messages to Feishu/Lark groups via Webhook bot"
+    },
+    "wechat": {
+      "description": "Send messages to WeCom groups via Webhook bot"
     }
   },
   "options": {
@@ -63,6 +69,8 @@
     "enableTelegram": "Enable Telegram",
     "enableDiscord": "Enable Discord",
     "enableNotion": "Enable Notion",
+    "enableFeishu": "Enable Feishu",
+    "enableWechat": "Enable WeCom",
     "telegram": {
       "name": "Telegram",
       "botToken": "Bot Token",
@@ -96,6 +104,21 @@
       "sourcePropertyPlaceholder": "Source",
       "templateHint": "No database?",
       "templateLink": "Copy this template"
+    },
+    "feishu": {
+      "name": "Feishu",
+      "webhookUrl": "Webhook URL",
+      "webhookUrlPlaceholder": "https://open.feishu.cn/open-apis/bot/v2/hook/...",
+      "webhookUrlHint": "Add a group bot in Feishu group settings to get Webhook",
+      "secret": "Signing Secret (Optional)",
+      "secretPlaceholder": "Enter signing secret",
+      "secretHint": "Used for signature verification. View in bot settings"
+    },
+    "wechat": {
+      "name": "WeCom",
+      "webhookUrl": "Webhook URL",
+      "webhookUrlPlaceholder": "https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=...",
+      "webhookUrlHint": "Add a group bot in WeCom group settings to get Webhook"
     },
     "general": {
       "title": "General Settings",
