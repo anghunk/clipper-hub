@@ -1,6 +1,6 @@
 import { browser } from 'wxt/browser';
 import { defineBackground } from 'wxt/utils/define-background';
-import { sendToAllEnabled, sendToSelectedPlatforms, hasAnyConfigured, type SendResult, type PlatformType } from '@/lib/platforms';
+import { sendToAllEnabled, sendToSelectedPlatforms, sendToPlatform, hasAnyConfigured, type SendResult, type PlatformType } from '@/lib/platforms';
 
 export default defineBackground(() => {
   console.log('Clipper Hub - 万能剪藏 - 后台服务启动', { id: browser.runtime.id });
@@ -45,6 +45,38 @@ export default defineBackground(() => {
       contexts: ["selection"]
     });
 
+    // Child menu: Quick send to platforms
+    browser.contextMenus.create({
+      id: "quickSendParent",
+      parentId: "telegramParent",
+      title: "快速发送至",
+      contexts: ["selection"]
+    });
+
+    // Child menu: Quick send to Telegram
+    browser.contextMenus.create({
+      id: "quickSendTelegram",
+      parentId: "quickSendParent",
+      title: "Telegram",
+      contexts: ["selection"]
+    });
+
+    // Child menu: Quick send to Discord
+    browser.contextMenus.create({
+      id: "quickSendDiscord",
+      parentId: "quickSendParent",
+      title: "Discord",
+      contexts: ["selection"]
+    });
+
+    // Child menu: Quick send to Notion
+    browser.contextMenus.create({
+      id: "quickSendNotion",
+      parentId: "quickSendParent",
+      title: "Notion",
+      contexts: ["selection"]
+    });
+
     // Child menu: Bookmark page
     browser.contextMenus.create({
       id: "bookmarkPage",
@@ -83,6 +115,22 @@ ${content}`;
       openEditPage(info.selectionText, tab.url || '');
     } else if (info.menuItemId === "bookmarkPage" && tab) {
       bookmarkPage(tab);
+    } else if (typeof info.menuItemId === 'string' && info.menuItemId.startsWith("quickSend") && info.selectionText) {
+      // 快速发送至指定平台
+      const platform = info.menuItemId.replace("quickSend", "").toLowerCase();
+      getSelectionWithLineBreaks(tab, (text) => {
+        // 使用网页标题作为标题，选中文字作为内容
+        const content = text || info.selectionText || '';
+        const url = tab?.url || '';
+        const title = tab?.title || '未命名剪藏';
+        // 格式: 标题\n内容\n来源URL
+        const message = url ? `${title}
+${content}
+
+${url}` : `${title}
+${content}`;
+        sendToSpecificPlatform(message, platform as any);
+      });
     }
   });
 
@@ -108,7 +156,7 @@ ${content}`;
   });
 });
 
-const browserAPI = (typeof browser !== 'undefined' ? browser : chrome);
+const browserAPI = (typeof browser !== 'undefined' ? browser : chrome) as typeof browser;
 
 // 获取带换行的选中文本
 function getSelectionWithLineBreaks(tab: any, callback: (text: string | null) => void) {
@@ -164,12 +212,15 @@ function getSelectionWithLineBreaks(tab: any, callback: (text: string | null) =>
       
       return htmlToText(html) || null;
     }
-  }, (results: any) => {
-    if (browserAPI.runtime.lastError || !results || !results[0]) {
+  }).then((results: any) => {
+    if (!results || !results[0]) {
       callback(null);
       return;
     }
     callback(results[0].result);
+  }).catch((error: any) => {
+    console.error('Script execution error:', error);
+    callback(null);
   });
 }
 
@@ -247,6 +298,26 @@ async function sendToSelected(text: string, platforms: PlatformType[]): Promise<
     console.error("Send Error:", error);
     showNotification("发送失败", error.message || "未知错误");
     return {} as Record<PlatformType, SendResult>;
+  }
+}
+
+// 发送消息到指定平台
+async function sendToSpecificPlatform(text: string, platform: PlatformType): Promise<SendResult> {
+  try {
+    const result = await sendToPlatform(platform, text);
+    
+    // 显示通知
+    if (result.success) {
+      showNotification("发送成功", `消息已发送到 ${platform}`);
+    } else {
+      showNotification("发送失败", `${platform}: ${result.error}`);
+    }
+    
+    return result;
+  } catch (error: any) {
+    console.error("Send Error:", error);
+    showNotification("发送失败", error.message || "未知错误");
+    return { success: false, error: error.message || "未知错误" };
   }
 }
 
@@ -377,13 +448,7 @@ function openEditPage(initialSelection: string, pageUrl: string) {
           text: processedText || selection.toString()
         };
       }
-    }, (results: any) => {
-      if (browserAPI.runtime.lastError) {
-        console.log('Script execution failed:', browserAPI.runtime.lastError.message);
-        saveAndOpenEdit(initialSelection, pageUrl, activeTab.title || '', '');
-        return;
-      }
-
+    }).then((results: any) => {
       let textToUse = initialSelection;
       let htmlToUse = '';
 
@@ -394,6 +459,9 @@ function openEditPage(initialSelection: string, pageUrl: string) {
       }
 
       saveAndOpenEdit(textToUse, pageUrl, activeTab.title || '', htmlToUse);
+    }).catch((error: any) => {
+      console.log('Script execution failed:', error.message);
+      saveAndOpenEdit(initialSelection, pageUrl, activeTab.title || '', '');
     });
   });
 }

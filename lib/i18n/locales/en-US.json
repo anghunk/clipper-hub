@@ -18,7 +18,8 @@
     "deselectAll": "Deselect All",
     "selectPlatform": "Select Platform",
     "allPlatforms": "All Platforms",
-    "sendTo": "Send to:"
+    "sendTo": "Send to:",
+    "loading": "Loading..."
   },
   "popup": {
     "title": "Clipper Hub",
@@ -112,6 +113,7 @@
     "customTitle": "Custom Title",
     "titlePlaceholder": "Default to page title",
     "contentEdit": "Content Editor",
+    "contentPlaceholder": "Enter content...",
     "source": "Source",
     "cancel": "Cancel",
     "send": "Send",
@@ -124,6 +126,10 @@
     "sendAllFailed": "Send failed",
     "sendRetry": "Send failed, please retry",
     "successLabel": "Success",
-    "failedLabel": "Failed"
+    "failedLabel": "Failed",
+    "generateSummary": "Generate Summary",
+    "summaryMinLength": "Content length must be at least 100 characters to generate summary",
+    "summarySuccess": "Summary generated successfully",
+    "summaryFailed": "Failed to generate summary, please retry"
   }
 }

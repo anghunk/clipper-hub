@@ -18,7 +18,8 @@
     "deselectAll": "取消全选",
     "selectPlatform": "请选择平台",
     "allPlatforms": "全部平台",
-    "sendTo": "发送到:"
+    "sendTo": "发送到:",
+    "loading": "加载中..."
   },
   "popup": {
     "title": "Clipper Hub - 万能剪藏",
@@ -112,6 +113,7 @@
     "customTitle": "自定义标题",
     "titlePlaceholder": "默认抓取网站 title 标题",
     "contentEdit": "内容编辑",
+    "contentPlaceholder": "请输入内容...",
     "source": "来源",
     "cancel": "取消",
     "send": "发送",
@@ -124,6 +126,10 @@
     "sendAllFailed": "发送失败",
     "sendRetry": "发送失败，请重试",
     "successLabel": "成功",
-    "failedLabel": "失败"
+    "failedLabel": "失败",
+    "generateSummary": "生成摘要",
+    "summaryMinLength": "内容长度至少需要100字符才能生成摘要",
+    "summarySuccess": "摘要生成成功",
+    "summaryFailed": "摘要生成失败，请重试"
   }
 }

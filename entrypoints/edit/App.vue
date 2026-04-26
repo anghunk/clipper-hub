@@ -1,11 +1,19 @@
 <template>
-  <div class="edit-container">
+  <div class="edit-container" :class="{ 'loading': isLoading }">
     <!-- 顶部标题栏 -->
     <div class="header">
       <h1>{{ t('edit.title') }}</h1>
     </div>
 
-    <div class="content">
+    <!-- 加载中提示 -->
+    <div v-if="isLoading" class="loading-overlay">
+      <div class="loading-content">
+        <div class="spinner large"></div>
+        <p>{{ t('common.loading') }}</p>
+      </div>
+    </div>
+
+    <div class="content" v-if="!isLoading">
       <div class="form-group">
         <label for="titleInput">{{ t('edit.customTitle') }}</label>
         <input
@@ -19,9 +27,26 @@
       </div>
 
       <div class="form-group content-group">
-        <label>{{ t('edit.contentEdit') }}</label>
+        <div class="content-header">
+          <label>{{ t('edit.contentEdit') }}</label>
+          <button 
+            v-if="contentText.length > 100" 
+            @click="generateSummary" 
+            :disabled="isGeneratingSummary"
+            class="summary-btn"
+            title="生成摘要"
+          >
+            <span v-if="!isGeneratingSummary">📝 {{ t('edit.generateSummary') }}</span>
+            <span v-else class="spinner small"></span>
+          </button>
+        </div>
         <div class="content-textarea">
-          <textarea id="contentInput" class="" v-model="contentText"></textarea>
+          <textarea 
+            id="contentInput" 
+            class="" 
+            v-model="contentText"
+            :placeholder="t('edit.contentPlaceholder')"
+          ></textarea>
           <!-- 来源信息单独显示 -->
           <div v-if="includeSource && editData?.url" class="source-info">
             <span class="source-label">{{ t('edit.source') }}:</span>
@@ -34,7 +59,7 @@
     </div>
 
     <!-- 平台选择 -->
-    <div v-if="availablePlatforms.length > 0" class="platform-selector">
+    <div v-if="!isLoading && availablePlatforms.length > 0" class="platform-selector">
       <div class="platform-dropdown" ref="dropdownRef">
         <button 
           type="button" 
@@ -80,7 +105,7 @@
       </div>
     </div>
 
-    <div class="button-group">
+    <div class="button-group" v-if="!isLoading">
       <button @click="handleCancel" class="btn btn-secondary">{{ t('common.cancel') }}</button>
       <button
         @click="handleSave"
@@ -103,6 +128,7 @@ import { useI18n } from "vue-i18n";
 import { browser } from "wxt/browser";
 import { ElMessage } from 'element-plus';
 import { loadAllConfigs, getAllPlatforms, type PlatformType } from "@/lib/platforms";
+import { loadAIConfig, summarizeText } from "@/lib/ai";
 
 const { t } = useI18n();
 const browserAPI = browser;
@@ -111,6 +137,8 @@ const titleInput = ref("");
 const contentText = ref("");
 const includeSource = true; // 默认始终包含来源
 const isSending = ref(false);
+const isLoading = ref(true);
+const isGeneratingSummary = ref(false);
 const editData = ref<{
   content: string;
   contentHTML: string;
@@ -212,6 +240,7 @@ async function loadPlatforms() {
 
 async function loadEditData() {
   try {
+    isLoading.value = true;
     const result = await browserAPI.storage.local.get([
       "edit_content",
       "edit_content_html",
@@ -236,6 +265,8 @@ async function loadEditData() {
   } catch (error) {
     console.error("数据加载失败:", error);
     showError("数据加载失败");
+  } finally {
+    isLoading.value = false;
   }
 }
 
@@ -398,6 +429,29 @@ function showError(message: string) {
   contentText.value = `❌ ${message}`;
 }
 
+// 生成摘要
+async function generateSummary() {
+  if (!contentText.value || contentText.value.length <= 100) {
+    ElMessage.warning(t('edit.summaryMinLength'));
+    return;
+  }
+
+  try {
+    isGeneratingSummary.value = true;
+    const aiConfig = await loadAIConfig();
+    const summary = summarizeText(contentText.value, aiConfig);
+    
+    // 显示摘要结果
+    ElMessage.success(t('edit.summarySuccess'));
+    contentText.value = summary;
+  } catch (error) {
+    console.error('生成摘要失败:', error);
+    ElMessage.error(t('edit.summaryFailed'));
+  } finally {
+    isGeneratingSummary.value = false;
+  }
+}
+
 function escapeHtml(text: string): string {
   const div = document.createElement("div");
   div.textContent = text;
@@ -468,6 +522,37 @@ function htmlToTextWithBreaks(html: string): string {
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  position: relative;
+}
+
+/* 加载状态 */
+.edit-container.loading {
+  pointer-events: none;
+}
+
+.loading-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.loading-content {
+  text-align: center;
+  color: #3390ec;
+}
+
+.spinner.large {
+  width: 40px;
+  height: 40px;
+  border-width: 3px;
+  margin: 0 auto 16px;
 }
 
 /* 顶部标题栏 - Telegram 蓝色 */
@@ -508,6 +593,43 @@ function htmlToTextWithBreaks(html: string): string {
   display: flex;
   flex-direction: column;
   min-height: 0;
+  margin: 0;
+}
+
+.content-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.summary-btn {
+  padding: 6px 12px;
+  font-size: 12px;
+  background: #3390ec;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.summary-btn:hover {
+  background: #2b7cd3;
+}
+
+.summary-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.spinner.small {
+  width: 12px;
+  height: 12px;
+  border-width: 2px;
   margin: 0;
 }
 
